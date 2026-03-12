@@ -1,18 +1,195 @@
-1. Problem Statement
+# 🍅 Tomato Leaf Disease Detection
+
+A deep learning project that classifies tomato leaf images into different disease categories using transfer learning with **DenseNet121**, achieving **94% validation accuracy**. This tool helps farmers quickly identify and treat diseased tomato plants, improving crop yield and reducing losses.
+
+---
+
+## Table of Contents
+
+- [Problem Statement](#problem-statement)
+- [Dataset](#dataset)
+- [Model Architecture](#model-architecture)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Project Structure](#project-structure)
+- [Results](#results)
+- [How It Works](#how-it-works)
+- [License](#license)
+
+---
+
+## Problem Statement
+
 Given a dataset of tomato leaf images, the task is to develop a machine learning model that can accurately classify the images into different disease categories. The goal is to help farmers quickly identify and treat diseased tomato plants, thereby improving crop yield and reducing losses.
-2. Our Working
-We are using a dataset containing images of tomato leaves affected by various diseases. Our approach involves training a deep learning model on this dataset to classify each image into one of the disease categories. By analyzing the patterns and features in the images, the model can learn to differentiate between healthy and diseased leaves, aiding in the early detection and management of plant diseases.
-About The Data
-1. Dataset Description:
-We are using a dataset containing images of tomato leaves affected by various diseases. Each image is labeled with the corresponding disease category.Training dataset contain 10000 labeled images and test/val data contain 1000 labeled images
-2. Data Preprocessing
-We load the dataset and preprocess the images to prepare them for training. This includes resizing the images to a consistent size and normalizing the pixel values.We also split the dataset into training and validation sets to evaluate the model's performance.
-3. Model Building
-We use a deep learning model, such as a Convolutional Neural Network (CNN), to learn features from the images and classify them into disease categories.The model consists of layers that extract patterns and features from the images, followed by fully connected layers for classification.
-4. Training the Model:
-We train the model using the training dataset, adjusting the model's weights based on the difference between predicted and actual disease categories.During training, we monitor the model's performance on the validation set to avoid overfitting.
-5. Model Evaluation:
-After training, we evaluate the model's performance on the validation set to assess its ability to generalize to new, unseen data.We use metrics such as accuracy to measure the model's performance.
-6. Inference:
-Once the model is trained and evaluated, we can use it to classify new tomato leaf images into disease categories.
-This inference step is crucial for real-world applications, where the model is used to assist farmers in diagnosing plant diseases. By understanding the working of this code, beginners and others can gain insights into how machine learning models are developed and deployed for practical applications like plant disease classification.
+
+---
+
+## Dataset
+
+- **Training images:** 10,000 labeled tomato leaf images
+- **Validation/Test images:** 1,000 labeled images
+- **Number of classes:** 10 disease categories
+- **Image size:** Resized to 128×128 pixels
+- **Normalization:** Pixel values scaled to the 0–1 range
+
+### Disease Classes
+
+The model classifies tomato leaves into the following categories:
+
+| # | Disease |
+|---|---------|
+| 1 | Tomato Bacterial Spot |
+| 2 | Tomato Early Blight |
+| 3 | Tomato Late Blight |
+| 4 | Tomato Leaf Mold |
+| 5 | Tomato Septoria Leaf Spot |
+| 6 | Tomato Spider Mites |
+| 7 | Tomato Target Spot |
+| 8 | Tomato Yellow Leaf Curl Virus |
+| 9 | Tomato Mosaic Virus |
+| 10 | Tomato Healthy |
+
+---
+
+## Model Architecture
+
+The model uses **DenseNet121** pre-trained on ImageNet as a feature extractor, with a custom classification head:
+
+```
+Input (128×128×3)
+    ↓
+DenseNet121 (pre-trained, frozen weights)
+    ↓
+Global Average Pooling
+    ↓
+Batch Normalization
+    ↓
+Dense (256 units, ReLU)
+    ↓
+Dropout (0.35)
+    ↓
+Batch Normalization
+    ↓
+Dense (120 units, ReLU)
+    ↓
+Dense (10 units, Softmax) → Disease Prediction
+```
+
+### Training Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| Optimizer | Adam |
+| Learning Rate | 0.0001 |
+| Loss Function | Categorical Crossentropy |
+| Batch Size | 32 |
+| Epochs | 10 – 100 (with early stopping) |
+| Image Size | 128×128 |
+
+---
+
+## Installation
+
+### Prerequisites
+
+- Python 3.x
+- pip
+
+### Setup
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/ponnavishal/tomato-leaf-disease-detection.git
+   cd tomato-leaf-disease-detection
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **(Optional) Fix deprecated syntax in notebooks:**
+
+   ```bash
+   python fix_nb.py
+   ```
+
+   This updates the deprecated `lr=` parameter to `learning_rate=` in the Adam optimizer calls.
+
+---
+
+## Usage
+
+### Training the Model
+
+Open one of the Jupyter notebooks and run all cells:
+
+```bash
+jupyter notebook tomato-leaf-disease-94-accuracy_1.ipynb
+```
+
+- **`tomato-leaf-disease-94-accuracy_1.ipynb`** — Standard training (10 epochs with early stopping)
+- **`tomato-leaf-disease-94-accuracy_2.ipynb`** — Extended training (100 epochs with early stopping)
+
+### Inference
+
+After training, the model is saved as an `.h5` file. You can load the trained model and use it to classify new tomato leaf images:
+
+```python
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing import image
+import numpy as np
+
+model = load_model("your_model.h5")
+
+img = image.load_img("path/to/leaf_image.jpg", target_size=(128, 128))
+img_array = image.img_to_array(img) / 255.0
+img_array = np.expand_dims(img_array, axis=0)
+
+prediction = model.predict(img_array)
+predicted_class = np.argmax(prediction)
+print(f"Predicted class: {predicted_class}")
+```
+
+---
+
+## Project Structure
+
+```
+tomato-leaf-disease-detection/
+├── README.md                                    # Project documentation
+├── requirements.txt                             # Python dependencies
+├── fix_nb.py                                    # Utility to fix deprecated notebook syntax
+├── tomato-leaf-disease-94-accuracy_1.ipynb      # Training notebook (10 epochs)
+└── tomato-leaf-disease-94-accuracy_2.ipynb      # Training notebook (100 epochs)
+```
+
+---
+
+## Results
+
+| Metric | Value |
+|--------|-------|
+| Validation Accuracy | **94%** |
+| Model | DenseNet121 (transfer learning) |
+| Training Images | 10,000 |
+| Validation Images | 1,000 |
+
+---
+
+## How It Works
+
+1. **Data Loading** — Training and validation images are loaded from labeled directories, resized to 128×128 pixels, and normalized.
+2. **Transfer Learning** — A DenseNet121 model pre-trained on ImageNet is used as a frozen feature extractor.
+3. **Custom Classifier** — Fully connected layers with batch normalization and dropout are added on top for 10-class classification.
+4. **Training** — The model is trained with the Adam optimizer and early stopping to prevent overfitting.
+5. **Evaluation** — Performance is measured on the held-out validation set using accuracy.
+6. **Inference** — The trained model classifies new tomato leaf images into one of the 10 disease categories.
+
+---
+
+## License
+
+This project is for educational and research purposes.
